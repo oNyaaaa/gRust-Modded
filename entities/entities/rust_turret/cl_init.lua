@@ -31,7 +31,17 @@ function ENT:OnRemove()
 end
 
 function ENT:Think()
-    if (!IsValid(self.YawEntity) or !IsValid(self.PitchEntity)) then return end
+    if not IsValid(self.YawEntity) or not IsValid(self.PitchEntity) then
+        self.YawEntity = ClientsideModel(self.YawModel)
+        self.YawEntity:SetParent(self)
+        self.YawEntity:SetLocalPos(self.YawPos)
+        self.YawEntity:SetLocalAngles(Angle(0, 0, 0))
+        self.PitchEntity = ClientsideModel(self.PitchModel)
+        self.PitchEntity:SetParent(self.YawEntity)
+        self.PitchEntity:SetLocalPos(self.PitchPos)
+        self.PitchEntity:SetLocalAngles(Angle(0, 0, 0))
+        return
+    end
 
     if (!self.NextEntitiesUpdate or self.NextEntitiesUpdate < CurTime()) then
         self:UpdateEntities()
