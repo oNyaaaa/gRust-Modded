@@ -82,13 +82,6 @@ local function ConstructLeftPanel(panel)
                 gRust.PlaySound("ui.select")
                 gRust.RemoveFromCraftingQueue(i)
             end
-
-            Item.DoRightClick = function(self)
-                gRust.PlaySound("ui.select")
-                net.Start("gRust.ChangeCraftingQueue")
-                net.WriteUInt(i, 8)
-                net.SendToServer()
-            end
         end
     end
 
@@ -125,53 +118,31 @@ local function ConstructLeftPanel(panel)
         end
 
         Category.Paint = function(self, w, h)
-            cam.PushModelMatrix(self.Matrix)
-            do
-                -- Animate
-                local x, y = self:LocalToScreen(0, 0)
-                local w, h = self:GetWide(), self:GetTall()
-                x = x + w * 0.5
-                y = y + h * 0.5
-                if vgui.GetHoveredPanel() == self or SelectedCategory == cat.Name then
-                    self.Brightness = Lerp(FrameTime() / 0.1, self.Brightness, 1)
-                    if not self.bHovered and SelectedCategory ~= cat.Name then
-                        self.bHovered = true
-                        self.HoveredTime = CurTime()
-                        gRust.PlaySound("ui.blip")
-                    end
-                else
-                    self.Brightness = Lerp(FrameTime() / 0.1, self.Brightness, 0)
-                    if self.bHovered then self.bHovered = false end
-                end
-
-                local t = Lerp((CurTime() - self.HoveredTime) / AnimTime, 0, 1)
-                self.AnimScale = (gRust.Anim.Punch(t) * AnimIntensity) + 1
-                if SelectedCategory == cat.Name then
-                    self.AnimScale = Lerp(self.ClickTime and (CurTime() - self.ClickTime) / 0.075 or 0, self.AnimScale, 1.09)
-                    local clickProgress = self.ClickTime and (CurTime() - self.ClickTime) / 0.04
-                    if clickProgress then gRust.DrawPanelColored(w - (clickProgress * w), 0, clickProgress * w, h, Color(49, 116, 175, clickProgress * 255)) end
-                end
-
-                Category.Matrix:Identity()
-                Category.Matrix:Translate(Vector(x, y))
-                Category.Matrix:SetScale(Vector(1, 1, 1) * self.AnimScale)
-                Category.Matrix:Translate(Vector(-x, -y))
-            end
-
-            local IconColor = LightenColor(CategoryIconColor, self.Brightness * 50)
-            local TextColor = LightenColor(CategoryTextColor, self.Brightness * 50)
-            local CountColor = LightenColor(ItemCountColor, self.Brightness * 50)
-            surface.SetDrawColor(IconColor)
+            local selected = SelectedCategory == cat.Name
+            local hovered = self:IsHovered()
+            if hovered and not self.bHovered and not selected then gRust.PlaySound("ui.blip") end
+            self.bHovered = hovered
+            if selected then draw.RoundedBox(0, 0, 0, w, h, Color(49, 116, 175)) end
+            local bright = (selected or hovered) and 50 or 0
+            surface.SetDrawColor(LightenColor(CategoryIconColor, bright))
             surface.SetMaterial(gRust.GetIcon(cat.Icon))
             surface.DrawTexturedRect(16 * gRust.Hud.Scaling, 16 * gRust.Hud.Scaling, 32 * gRust.Hud.Scaling, 32 * gRust.Hud.Scaling)
-            draw.SimpleText(string.upper(cat.Name), "gRust.30px", 64 * gRust.Hud.Scaling, h * 0.5, TextColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-            draw.SimpleText(#cat.Items, "gRust.30px", w - 16 * gRust.Hud.Scaling, h * 0.5, CountColor, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
-            cam.PopModelMatrix()
+            draw.SimpleText(string.upper(cat.Name), "gRust.30px", 64 * gRust.Hud.Scaling, h * 0.5, LightenColor(CategoryTextColor, bright), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+            draw.SimpleText(#cat.Items, "gRust.30px", w - 16 * gRust.Hud.Scaling, h * 0.5, LightenColor(ItemCountColor, bright), TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
         end
     end
 
     local Items = Container:Add("Panel")
     Items:Dock(FILL)
+    Items:SetMouseInputEnabled(true)
+    -- Craftables FIRST
+    local Craftables = Items:Add("gRust.Panel")
+    Craftables:Dock(FILL)
+    gRust.Crafting.ItemGrid = Craftables:Add("gRust.CraftGrid")
+    gRust.Crafting.ItemGrid:Dock(FILL)
+    gRust.Crafting.ItemGrid:SetScrollable(true)
+    gRust.Crafting.ItemGrid:DockMargin(0, 28 * gRust.Hud.Scaling, 0, 0)
+    -- Search bar LAST
     local SearchBar = Items:Add("DTextEntry")
     SearchBar:Dock(BOTTOM)
     SearchBar:SetTall(64 * gRust.Hud.Scaling)
@@ -181,17 +152,26 @@ local function ConstructLeftPanel(panel)
     SearchBar:SetEditable(true)
     SearchBar:SetFont("gRust.30px")
     SearchBar:SetTextColor(Color(0, 0, 0))
+    SearchBar:SetMouseInputEnabled(true)
+    SearchBar:SetKeyboardInputEnabled(true)
+    SearchBar:SetEnabled(true)
+    SearchBar.OnMousePressed = function(self)
+        if not IsValid(gRust.Crafting) then return end
+        gRust.Crafting:SetKeyboardInputEnabled(true)
+        self:RequestFocus()
+    end
+
+    local function ReleaseKeyboard()
+        if IsValid(gRust.Crafting) then gRust.Crafting:SetKeyboardInputEnabled(false) end
+    end
+
+    SearchBar.OnEnter = ReleaseKeyboard
+    SearchBar.OnLoseFocus = ReleaseKeyboard
     SearchBar.OnChange = function(self)
         SearchString = string.lower(string.Trim(self:GetValue()))
         if IsValid(gRust.Crafting.ItemGrid) then gRust.Crafting.ItemGrid:Rebuild() end
     end
 
-    local Craftables = Items:Add("gRust.Panel")
-    Craftables:Dock(FILL)
-    gRust.Crafting.ItemGrid = Craftables:Add("gRust.CraftGrid")
-    gRust.Crafting.ItemGrid:Dock(FILL)
-    gRust.Crafting.ItemGrid:SetScrollable(true)
-    gRust.Crafting.ItemGrid:DockMargin(0, 28 * gRust.Hud.Scaling, 0, 0)
     local Rebuild = gRust.Crafting.ItemGrid.Rebuild
     gRust.Crafting.ItemGrid.Rebuild = function(self)
         self:ClearItems()
@@ -474,20 +454,11 @@ function gRust.OpenCrafting()
     Root:AnimAlphaTo(255, InOutTime, nil, math.ease.OutBack)
     Root:AnimMoveTo(0, 0, InOutTime, nil, math.ease.OutSine)
     Root:SetMouseInputEnabled(true)
-    Root:SetKeyboardInputEnabled(true)
+    Root:SetVisible(true)
     Root:MakePopup()
-    Root.OnKeyCodePressed = function(self, key)
-        if key == KEY_TAB then
-            gRust.PlaySound("ui.select")
-            gRust.CloseCrafting()
-            gRust.OpenInventory()
-            return true
-        end
-    end
-
+    Root:SetKeyboardInputEnabled(false)
     gui.EnableScreenClicker(true)
     Root.EnterTime = RealTime()
-    gui.EnableScreenClicker(true)
     Root.Paint = function(self, w, h)
         local blur = Lerp((RealTime() - self.EnterTime) / 0.1, 0, 4)
         gRust.DrawPanelBlurred(0, 0, w, h, blur, BACKGROUND_COLOR, self)
