@@ -82,6 +82,13 @@ local function ConstructLeftPanel(panel)
                 gRust.PlaySound("ui.select")
                 gRust.RemoveFromCraftingQueue(i)
             end
+
+            Item.DoRightClick = function(self)
+                gRust.PlaySound("ui.select")
+                net.Start("gRust.ChangeCraftingQueue")
+                net.WriteUInt(i, 8)
+                net.SendToServer()
+            end
         end
     end
 
