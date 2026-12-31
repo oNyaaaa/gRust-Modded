@@ -159,13 +159,12 @@ local function ConstructLeftPanel(panel)
     SearchBar:SetUpdateOnType(true)
     SearchBar:SetEditable(true)
     SearchBar:SetFont("gRust.30px")
-    SearchBar:SetTextColor(Color(0, 0, 0))
     SearchBar:SetMouseInputEnabled(true)
     SearchBar:SetKeyboardInputEnabled(true)
     SearchBar:SetEnabled(true)
     SearchBar.Paint = function(s, w, h)
         draw.RoundedBox(4, 0, 0, w, h, DefaultColor)
-        draw.DrawText(SearchString, "gRust.60px", 0, 0, Color(255, 255, 255, 255), TEXT_ALIGN_LEFT)
+        draw.DrawText(SearchString, "gRust.60px", 0, 0, gRust.Colors.Text, TEXT_ALIGN_LEFT)
         if IsValid(gRust.Crafting.ItemGrid) then gRust.Crafting.ItemGrid:Rebuild() end
     end
 
