@@ -150,6 +150,7 @@ local function ConstructLeftPanel(panel)
     gRust.Crafting.ItemGrid:SetScrollable(true)
     gRust.Crafting.ItemGrid:DockMargin(0, 28 * gRust.Hud.Scaling, 0, 0)
     -- Search bar LAST
+    local DefaultColor = ColorAlpha(gRust.Colors.Panel, 25)
     local SearchBar = Items:Add("DTextEntry")
     SearchBar:Dock(BOTTOM)
     SearchBar:SetTall(64 * gRust.Hud.Scaling)
@@ -162,6 +163,13 @@ local function ConstructLeftPanel(panel)
     SearchBar:SetMouseInputEnabled(true)
     SearchBar:SetKeyboardInputEnabled(true)
     SearchBar:SetEnabled(true)
+    SearchBar.Paint = function(s, w, h)
+        draw.RoundedBox(4, 0, 0, w, h, DefaultColor)
+        draw.DrawText(SearchString, "gRust.60px", 0, 0, Color(255, 255, 255, 255), TEXT_ALIGN_LEFT)
+        if IsValid(gRust.Crafting.ItemGrid) then gRust.Crafting.ItemGrid:Rebuild() end
+    end
+
+    --SearchBar:SetTextColor(gRust.Colors.Text)
     SearchBar.OnMousePressed = function(self)
         if not IsValid(gRust.Crafting) then return end
         gRust.Crafting:SetKeyboardInputEnabled(true)
