@@ -54,9 +54,11 @@ end)
 timer.Create("AIO_PlayerCount", CONFIG.PLAYER_COUNT_INTERVAL, 0, function()
     local count = #player.GetHumans()
     local max = game.MaxPlayers()
+    local ts = TimeStamp()
+    print(tostring(ts) .. " - Players Online: " .. count .. "/" .. max)
     for _, ply in ipairs(player.GetHumans()) do
         net.Start("gRust.SendChatConsole")
-        net.WriteString(" Players Online: " .. count .. "/" .. max)
+        net.WriteString(tostring(ts) .. " - Players Online: " .. count .. "/" .. max)
         net.Send(ply)
     end
 end)
