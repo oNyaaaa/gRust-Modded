@@ -61,7 +61,7 @@ hook.Add("EntityTakeDamage", "gRust.TreeGather", function(ent, dmg)
         if not IsValid(weapon) then return end
         if weapon ~= dmg:GetInflictor() then return end
         if not weapon.TreeGather or weapon.TreeGather == 0 then return end
-        local HarvestAmount = weapon.TreeGather * 2
+        local HarvestAmount = weapon.TreeGather * gRust.MultiplyXWood:GetFloat()
         dmg:SetDamage(weapon.TreeGather)
         local weakSpot = ent.WeakSpot
         if weakSpot then

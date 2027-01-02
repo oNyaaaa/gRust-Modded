@@ -81,7 +81,7 @@ function ENT:OnTakeDamage(dmg)
     local weapon = pl:GetActiveWeapon()
     if not IsValid(weapon) or dmg:GetInflictor() ~= weapon then return end
     if not weapon.OreGather or weapon.OreGather <= 0 then return end
-    local HarvestAmount = weapon.OreGather * 2
+    local HarvestAmount = weapon.OreGather * gRust.MultiplyXOre:GetFloat()
     dmg:SetDamage(weapon.OreGather)
     local damage = math.sqrt(weapon.OreGather) * 3.5
     local oldStage = self:GetStage()
