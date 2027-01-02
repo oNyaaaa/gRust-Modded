@@ -14,12 +14,13 @@ xrust_admin
 
 # About
 
-Download this content and place on your server [Content gRust](https://steamcommunity.com/sharedfiles/filedetails/?id=3648406739)
+- Download this content and place on your server
+- [Content gRust](https://steamcommunity.com/sharedfiles/filedetails/?id=3648406739)
 
 # Simple
 
-Your command line should look similar to this!
-D:\gmodserver\server\srcds.exe +maxplayers 20 -console +gamemode rust +map rust_highland +host_workshop_collection 3648406739
+- Your command line should look similar to this!
+- D:\gmodserver\server\srcds.exe +maxplayers 20 -console +gamemode rust +map rust_highland +host_workshop_collection 3648406739
 
 
 
