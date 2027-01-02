@@ -5,6 +5,9 @@ Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaas&color=green)
 [![Static Badge](https://img.shields.io/badge/Workshop-blue?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=3636622724)
 [![Static Badge](https://img.shields.io/badge/Discord-rgb(5,7,15)?logo=discord)](https://discord.gg/sJTPKJsfJ2)
 
+# Admin Console Commands
+xrust_admin
+
 # Table of Contents
 - [About](#-about)
 - [Playing](#-play)
