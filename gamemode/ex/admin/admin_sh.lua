@@ -6,7 +6,7 @@ gRust.Why = {
                 Name = function() return "Kick" end,
                 func = function(adm, pl)
                     pl:Kick("Not following rules!")
-                    print(Format("%s Kicked %s Becuse:: %s", adm:Nick(), pl:Nick(), rs))
+                    print(Format("%s Kicked %s Becuse:: %s", adm:Nick(), pl:Nick(), "Not following rules!"))
                 end,
             }
         },
